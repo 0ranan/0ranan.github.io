@@ -1,6 +1,6 @@
 # 全局提示词
 
-本项目是一个基于 Hexo 的个人博客（"安苒-博客"，主题：hexo-theme-aircloud-master），部署在 GitHub Pages。AI 的主要职责是协助用户创建、整理和发布博客文章。
+本项目是一个基于 Hexo 的个人博客（"刘张豪-博客"，主题：hexo-theme-aircloud-master），部署在 GitHub Pages。AI 的主要职责是协助用户创建、整理和发布博客文章。
 
 ## 撰写博客的核心原则
 

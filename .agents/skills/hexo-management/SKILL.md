@@ -253,7 +253,7 @@ docker compose exec dev pkill -f "hexo server"
 
 ## 项目信息
 
-- 博客标题："安苒-博客"，作者："刘张豪"
+- 博客标题："刘张豪-博客"，作者："刘张豪"
 - 主题：`hexo-theme-aircloud-master`
 - 站点 URL：`https://0ranan.github.io/`
 - Docker 容器名：`myblog-dev`，服务名：`dev`

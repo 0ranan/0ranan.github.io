@@ -3,7 +3,7 @@
 ## Source: https://github.com/hexojs/hexo/
 
 # Site
-title: 安苒-博客
+title: 刘张豪-博客
 subtitle: 在这个推崇科学的时代，人们使用着一种名为"vibe coding"的仪式，祈求着名为AI的神明。
 author: 刘张豪
 language: zh
@@ -20,7 +20,7 @@ permalink_defaults:
 
 # Site settings
 # 网站综合内容设置：
-SEOTitle: 安苒のblog
+SEOTitle: 刘张豪のblog
 email: 1715139614@qq.com
 description: "安苒（刘张豪）的博客"
 #keyword: "腾讯"

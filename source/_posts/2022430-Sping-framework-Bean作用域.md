@@ -104,7 +104,7 @@ bean 部署的非单例原型范围导致每次对特定 bean 发出请求时都
  * <p>描述: 用于测试Bean的生命周期的类</p>
  * <p>创建时间: 2022/04/30 22:19:59 </p>
  * <p>公司信息: ************公司 *********部</p>
- * @author <a href="mail to: 1715139614@qq.com" rel="nofollow">安苒an-ran0</a>
+ * @author <a href="mail to: 1715139614@qq.com" rel="nofollow">刘张豪-安苒an-ran0</a>
  * @version v1.0
  */
 public class BeanScopesDemo {
