@@ -50,6 +50,7 @@
 ## 相关资源
 
 - 新建文章流程：`.agents/skills/new-blog-post/SKILL.md`
+- 迁移 51CTO 旧文章（含图片本地化）：`.agents/skills/migrate-51cto-post/SKILL.md`
 - 博客正文笔记体：`.agents/skills/writing-blog-notes/SKILL.md`
 - Hexo 生命周期管理（预览/生成/部署/测试）：`.agents/skills/hexo-management/SKILL.md`
 - Git 提交信息规范：`.agents/rules/git-commit-message.md`
