@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "newblog": "tsc script/newblog.ts ; node script/newblog.js",
+    "newblog": "tsc --types node --module nodenext script/newblog.ts && node script/newblog.js",
     "build": "hexo generate",
     "clean": "hexo clean",
     "deploy": "hexo deploy",
@@ -27,6 +27,6 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "typescript": "^5.7.0"
+    "typescript": "^7.1.2"
   }
 }
