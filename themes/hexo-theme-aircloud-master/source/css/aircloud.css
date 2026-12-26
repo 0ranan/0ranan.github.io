@@ -1247,4 +1247,35 @@ pre .javascript .function {
 .gitment-comment p {
   text-indent: 0;
 }
+
+.footer .footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  color: #626b75;
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: normal;
+}
+.footer .footer-row span a {
+  color: inherit;
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footer .list-inline {
+  margin-bottom: 8px;
+}
+.post-comments {
+  margin: 24px 0;
+  text-align: center;
+  color: #626b75;
+  font-size: 14px;
+}
+.comments-pending {
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+}
 /*# sourceMappingURL=aircloud.css.map */

@@ -73,23 +73,19 @@
         <% } %>
 
     </ul>
-    <% if(config.friends) { %>
-    <p>
-        <span>/</span>
+    <% if (config.friends && config.friends.length) { %>
+    <p class="footer-row">
         <% config.friends.forEach(function(friend){ %>
-        <span><a href="<%= friend.href %>"><%= friend.title %></a></span>
-        <span>/</span>
+        <a href="<%= friend.href %>"><%= friend.title %></a>
         <% }); %>
     </p>
-    <% }%>
-    <p>
-        <span id="busuanzi_container_site_pv">
-            <span id="busuanzi_value_site_pv"></span>PV
-        </span>
-        <span id="busuanzi_container_site_uv">
-            <span id="busuanzi_value_site_uv"></span>UV
-        </span>
-        Created By <a href="https://hexo.io/">Hexo</a>  Theme <a href="https://github.com/aircloud/hexo-theme-aircloud">AirCloud</a></p>
+    <% } %>
+    <div class="footer-row">
+        <span id="busuanzi_container_site_pv" style="display:none">浏览量 <span id="busuanzi_value_site_pv"></span></span>
+        <span id="busuanzi_container_site_uv" style="display:none">访客数 <span id="busuanzi_value_site_uv"></span></span>
+    </div>
+    <p class="footer-row">
+        <span>由 <a href="https://hexo.io/">Hexo</a> 驱动</span>
+        <span>主题 <a href="https://github.com/aircloud/hexo-theme-aircloud">AirCloud</a></span>
+    </p>
 </footer>
-
-

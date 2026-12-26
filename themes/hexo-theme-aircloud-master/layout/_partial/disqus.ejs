@@ -1,0 +1,32 @@
+<section class="post-comments" aria-label="评论">
+    <div role="status">正在加载评论…</div>
+    <div id="disqus_thread" class="comments-pending"></div>
+</section>
+<script>
+    (function () {
+        const thread = document.getElementById('disqus_thread');
+        const status = thread.previousElementSibling;
+        function unavailable() {
+            clearTimeout(timer);
+            status.textContent = '评论暂时无法加载，请稍后刷新页面重试。';
+        }
+        const timer = setTimeout(unavailable, 12000);
+        window.disqus_config = function () {
+            <% if (config.comment.url) { %>
+            this.page.url = <%- JSON.stringify(config.comment.url) %>;
+            <% } %>
+            <% if (config.comment.identifier) { %>
+            this.page.identifier = <%- JSON.stringify(config.comment.identifier) %>;
+            <% } %>
+            this.callbacks.onReady.push(function () {
+                clearTimeout(timer);
+                status.hidden = true;
+                thread.classList.remove('comments-pending');
+            });
+        };
+        const script = document.createElement('script');
+        script.src = <%- JSON.stringify(config.comment.script) %>;
+        script.onerror = unavailable;
+        document.head.appendChild(script);
+    })();
+</script>

@@ -9,3 +9,6 @@
     <div id="lv-container">
     </div>
 </div>
+<% if (config.comment && config.comment.type === 'disqus' && page.comments !== false) { %>
+    <%- partial('_partial/disqus') %>
+<% } %>
