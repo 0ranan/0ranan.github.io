@@ -50,8 +50,7 @@ wechatsync sync "$out/article.md" -p zhihu
 
 ## 主站与国内镜像
 
-- 需要提交推送时遵循 `.agents/rules/git-commit-message.md` 和同级 `hexo-management` 技能。检查待推送提交、文章及资源，避免夹带无关变更。查看 `.github/workflows/` 确认推送会触发的部署范围。
-- 主站推送后检查对应提交的 Pages 工作流和文章 URL。镜像沿用已有部署配置，核对域名与资源链接。仅同步镜像时使用独立部署入口。没有配置时报告缺少的目标地址和部署方式，不自行创建基础设施。
+按 [Hexo 管理技能第 3 节](../hexo-management/SKILL.md) 选择部署范围并核验。推送 `main` 同时发布 GitHub Pages 和国内 OSS 镜像。“所有平台”只推送一次，分别核对两站的工作流和文章 URL。仅更新镜像时通过 `oss.yml` 手动部署远端 `main`，不要为此推送本地文章。自媒体草稿或单个平台重试不触发双站部署。报告中只提供公开链接和脱敏后的错误摘要。
 
 ## 核验与重试
 

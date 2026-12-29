@@ -1,11 +1,11 @@
 ---
 name: hexo-management
-description: 在 Docker 容器中管理 Hexo 博客的完整生命周期操作。当用户需要预览、生成、部署或测试博客时调用。覆盖 hexo server（预览）、hexo generate（生成）、hexo deploy（部署）、hexo clean（清理）等核心操作。
+description: 在 Docker 容器中管理 Hexo 博客的完整生命周期操作。用于预览、生成、测试博客，以及部署或重试 GitHub Pages 主站和阿里云 OSS 国内镜像。覆盖 hexo server（预览）、hexo generate（生成）、hexo deploy（部署）、hexo clean（清理）等核心操作。
 ---
 
 # Hexo 博客管理
 
-通过 Docker Compose 开发环境管理 Hexo 博客的预览、生成、部署和测试操作。所有命令均在 Docker 容器内执行，确保环境一致性。
+通过 Docker Compose 开发环境管理 Hexo 博客的预览、生成、部署和测试操作。本地 Hexo 命令在容器内执行。Git 和 GitHub CLI 在宿主机仓库根目录运行，仅检查或重跑远端工作流时无需启动 Docker。
 
 ## 前置条件
 
@@ -47,7 +47,7 @@ docker compose up -d && docker compose ps
 |------|------|------|
 | 预览 | `hexo server` | 启动本地开发服务器，端口 4000 |
 | 生成 | `hexo generate` | 生成静态文件到 `public/` 目录 |
-| 部署 | `git push` | 推送至 main 分支，触发 GitHub Actions 自动部署 |
+| 部署 | `git push` | 推送 main 同时部署主站和国内镜像，单独更新镜像见第 3 节 |
 | 清理 | `hexo clean` | 清除缓存（`db.json`）和 `public/` 目录 |
 
 ---
@@ -117,31 +117,25 @@ docker compose exec dev npx hexo clean && docker compose exec dev npx hexo gener
 
 ### 3.1 部署方式
 
-本项目通过 **GitHub Actions** 自动部署，配置文件为 `.github/workflows/pages.yml`。工作流为：推送 `main` 分支 → GitHub Actions 自动构建并部署到 GitHub Pages。
+推送 `main` 会独立触发两个工作流。主站由 `.github/workflows/pages.yml` 发布到 https://0ranan.github.io/ 。国内镜像由 `.github/workflows/oss.yml` 使用 `_config.yml,_config.oss.yml` 构建，再由 `script/deploy_oss.py` 将 `public/` 增量上传到上海的博客专用桶。镜像地址以 `_config.oss.yml` 的 `url` 为准，目前为 http://blog.xinmiao.net.cn/ 。
 
-### 3.2 部署前检查清单
+### 3.1 选择部署范围
 
-在提交并推送之前，建议按顺序执行：
+- **双站发布**。在容器内执行第 4.1 节的构建测试。检查 `git status --short`、待推送提交和暂存差异，只按明确路径暂存本次发布文件。按仓库提交规范提交后执行 `git push origin main`，无需再手动触发镜像。
+- **仅更新镜像**。先核对远端 `main` 的版本，执行 `gh workflow run oss.yml --ref main`。这会重新发布远端整站，不包含本地未推送的改动。如果目标文章尚未推送，或用户要求只将新内容发到主站，先说明推送会同时更新两站，保持用户指定的发布范围。
+- **重试失败部署**。先确认目标提交仍是远端 `main` 最新版本，避免旧版本覆盖新站。仅对失败的工作流执行 `gh run rerun <运行ID> --failed`。构建产物过期时可重新触发镜像工作流。权限错误先排查授权，不反复重试。
 
-```bash
-# 1. 清理 + 生成，确认构建无报错
-docker compose exec dev npx hexo clean && docker compose exec dev npx hexo generate
+### 3.2 验证与安全
 
-# 2. 本地预览，肉眼确认页面效果
-docker compose exec -d dev npx hexo server -p 4000
-
-# 3. 确认无误后停止预览、提交推送
-docker compose exec dev pkill -f "hexo server"
-git add -A
-git commit -m "..."  # 遵循 .agents/rules/git-commit-message.md 规范
-git push origin main
-```
+- 用 `gh run list --commit <完整提交SHA> --json databaseId,workflowName,event,status,conclusion,url` 区分两站和触发事件，按运行 ID 执行 `gh run watch <运行ID> --exit-status`。分别报告结果和链接。
+- 用 HTTP GET 核验目标站首页、实际文章路径和静态资源，检查响应内容。OSS 根路径的 HEAD 可能返回 403。上传脚本不会删除旧对象，文章改名、撤稿或回滚后要单独检查旧 URL，未经授权不清桶或删除对象。
+- 部署凭据由 GitHub 的 `blog-oss` 环境仅在上传步骤注入。专用身份只需列举博客桶和写入对象。排障只检查环境限制、Secret 名称和权限，不打印密钥或完整环境，不将凭据、证书私钥、账号标识、本机凭据路径或未脱敏日志写入仓库。常规部署不修改 DNS、证书、桶策略或其他站点。
 
 ### 3.3 查看部署状态
 
 推送后访问 GitHub 仓库的 Actions 页面查看构建进度：
 - 仓库地址：`https://github.com/0ranan/0ranan.github.io/actions`
-- 站点地址：`https://0ranan.github.io/`
+- 主站和镜像地址见本节开头，按本次发布范围分别验证。
 
 ### 3.4 部署失败排查
 
@@ -194,7 +188,7 @@ curl -s -o /dev/null -w "标签: %{http_code}\n" http://localhost:4000/tags/
 curl -s -o /dev/null -w "关于: %{http_code}\n" http://localhost:4000/about/
 
 # 验证归档页
-curl -s -o /dev/null -w "归档: %{http_code}\n" http://localhost:4000/archives/
+curl -s -o /dev/null -w "归档: %{http_code}\n" http://localhost:4000/archive/
 ```
 
 以上四个页面应全部返回 200。
@@ -231,7 +225,7 @@ docker compose exec dev pkill -f "hexo server"
   → 执行「生成静态文件」：hexo clean && hexo generate
 
 用户说"部署" / "发布" / "上线"
-  → 执行「部署博客」完整流程：生成验证 → 确认后暂存提交推送
+  → 执行「部署博客」完整流程：先区分双站发布、仅更新镜像和失败重试
 
 用户说"测试" / "检查"
   → 执行「测试博客」：构建测试 + 链接检查
@@ -249,7 +243,7 @@ docker compose exec dev pkill -f "hexo server"
 3. **权限问题**：若容器内创建了新文件，在宿主机上可能显示为 `nobody:nogroup`，需要时执行 `docker compose exec dev chown 1000:1000 <文件路径>` 修复。
 4. **端口占用**：预览服务器使用 4000 端口，若冲突先执行停止命令。
 5. **Git 提交规范**：提交信息必须遵循 `.agents/rules/git-commit-message.md` 中的格式。
-6. **构建前清理**：部署前务必执行 `hexo clean` 避免缓存问题导致生成内容不更新。
+6. **构建前清理**：本地重新构建前执行 `hexo clean` 避免缓存问题导致生成内容不更新。
 
 ## 项目信息
 
@@ -257,5 +251,5 @@ docker compose exec dev pkill -f "hexo server"
 - 主题：`hexo-theme-aircloud-master`
 - 站点 URL：`https://0ranan.github.io/`
 - Docker 容器名：`myblog-dev`，服务名：`dev`
-- GitHub Actions 工作流：`.github/workflows/pages.yml`
+- GitHub Actions 工作流：`.github/workflows/pages.yml`、`.github/workflows/oss.yml`
 - Git 提交规范：`.agents/rules/git-commit-message.md`

@@ -1,6 +1,6 @@
 ---
 name: migrate-51cto-post
-description: 把 51CTO 鸿蒙开发者社区（含其他外部站点）的旧博客迁移到本 Hexo 仓库。用户手动提供 md 正文与原始发布日期、并带有 !`https://dl-harmonyos.51cto.com/...` 形式的外链图片时调用。负责建文、改日期、下载图片到本地、把外链替换为站内路径、校验生成结果，并在成功后自动提交推送到 main 触发 Pages 部署。
+description: 把 51CTO 鸿蒙开发者社区（含其他外部站点）的旧博客迁移到本 Hexo 仓库。用户手动提供 md 正文与原始发布日期、并带有 !`https://dl-harmonyos.51cto.com/...` 形式的外链图片时调用。负责建文、改日期、下载图片到本地、把外链替换为站内路径、校验生成结果，并在成功后自动提交推送到 main 触发主站和国内镜像部署。
 ---
 
 # 迁移 51CTO 博客文章
@@ -9,7 +9,7 @@ description: 把 51CTO 鸿蒙开发者社区（含其他外部站点）的旧博
 
 与 `new-blog-post` 的区别：文章不是从零写的，而是**搬运**。正文一律照录，不改措辞、不润色、不补内容；只做格式、日期、链接和图片的规范化。
 
-迁移成功（`hexo generate` 通过）后自动提交并推送到 `main`，由 GitHub Actions 完成 Pages 部署，无需用户再下指令。
+迁移成功（`hexo generate` 通过）后自动提交并推送到 `main`，由 GitHub Actions 部署 GitHub Pages 和国内 OSS 镜像，无需用户再下指令。
 
 **前置判断**：仓库里已经有内容相同的文章时，本次**什么都不做**，见步骤 0。
 
@@ -166,7 +166,7 @@ EOF
 git push origin main
 ```
 
-收尾时回报：commit 短哈希、推送后的分支状态（`git status` 应为 clean 或只剩与本次无关的改动），以及提醒用户 Pages 部署由 GitHub Actions 在推送后自动完成。
+收尾时回报：commit 短哈希、推送后的分支状态（`git status` 应为 clean 或只剩与本次无关的改动），并按 [Hexo 管理技能第 3 节](../hexo-management/SKILL.md) 分别核验两站部署和文章访问结果。
 
 **例外**：`hexo generate` 失败、或图片下载不完整时不要提交；用户在本次对话中明确说过「先别提交/别推送」时也不提交，改为在交付说明里列出待提交的文件。
 
@@ -178,7 +178,7 @@ git push origin main
 4. **不要用 `docker compose exec -T` 管道喂 `npm run newblog`**：readline 需要 TTY，会静默失败。用 `hexo new`。
 5. **图片 URL 的查询串**：`?x-oss-process=image/resize,w_820,h_616` 只是 OSS 缩略图参数，去掉即得原图，优先用原图。
 6. **不要 `git add -A`**：仓库工作区经常有其他未完成的文章或配置改动，全量暂存会把它们带进迁移提交。始终按路径只提交本篇 md 与 `source/images/<目录>/`。
-7. **推送即部署**：`main` 分支的 push 会触发 GitHub Pages 构建，推送前务必已通过 `hexo generate`；推错了用 `git revert` 生成新提交回滚，不要 `push --force`。
+7. **推送即部署**：`main` 分支的 push 会触发 GitHub Pages 和国内 OSS 镜像构建，推送前务必已通过 `hexo generate`；推错了用 `git revert` 生成新提交回滚，不要 `push --force`。
 8. **重复迁移会造出重复页面**：同一篇文章常被多次粘贴过来（51CTO 的发布日期与本仓库 `date` 往往不同），没先查重就按新日期建文，站内会出现两篇正文近乎相同的文章。先按步骤 0 查重，命中就停手，不要为了对齐日期而新建。
 
 ## 交付说明
@@ -190,4 +190,4 @@ git push origin main
 - 结构上做了哪些规范化（标题降级、列表化、链接可点击）
 - 保留了哪些原文笔误，问是否修正
 - 是否已通过 `hexo generate` 验证
-- 提交与推送结果：commit 短哈希、推送到的分支，以及 GitHub Actions 正在部署 Pages
+- 提交与推送结果：commit 短哈希、推送到的分支，以及两个工作流的实际状态和文章链接
